@@ -173,15 +173,12 @@ export interface ValoresCondicion {
 
 /**
  * Datos para consultar las condiciones, o `null` si falta alguno. Como en terbio,
- * se consultan en cuanto hay destino, sin esperar el resto de la mercancía. Con
- * `invertir` (`invertir_origen_destino` del usuario) se consultan con el trayecto al revés;
- * la guía igual se guarda con su origen y destino reales.
+ * se consultan en cuanto hay destino, sin esperar el resto de la mercancía.
  */
 export function parametrosCondicion(
   valores: ValoresCondicion,
   tercero: Tercero | null,
   origen: string | null,
-  invertir = false,
 ): CondicionEspecialRequest | null {
   const destino = valores.codigo_ciudad_destino_fk;
   const precio = tercero?.condicion_codigo_precio_fk ?? null;
@@ -189,8 +186,8 @@ export function parametrosCondicion(
 
   return {
     codigo_tercero: tercero.codigo_tercero_pk,
-    origen: invertir ? destino : origen,
-    destino: invertir ? origen : destino,
+    origen,
+    destino,
     precio,
     guia_tipo: valores.codigo_guia_tipo_fk || null,
     producto: valores.codigo_producto_fk || null,

@@ -133,14 +133,10 @@ export interface PermisosGuia {
   /** Estados con los que nacen sus guías. */
   estado_recogido: boolean;
   estado_ingreso: boolean;
-  /** Las condiciones se consultan con el destino como origen y viceversa. */
-  invertir_origen_destino: boolean;
   /** El recaudo queda en 0 y no se puede editar. */
   bloquear_recaudo: boolean;
   /** En los tipos de guía a crédito el adquiriente es siempre su cliente. */
   bloquear_adquiriente_credito: boolean;
-  /** La operación queda fija en la de su configuración. */
-  bloquear_operacion_cliente: boolean;
 }
 
 /** Los mismos valores por defecto de fluor, para cuando no se puede leer la configuración. */
@@ -149,10 +145,8 @@ export const PERMISOS_GUIA_POR_DEFECTO: PermisosGuia = {
   permite_cambiar_adquiriente: false,
   estado_recogido: true,
   estado_ingreso: true,
-  invertir_origen_destino: false,
   bloquear_recaudo: false,
   bloquear_adquiriente_credito: false,
-  bloquear_operacion_cliente: false,
 };
 
 /** Configuración del usuario en la empresa (`GET /mas/user-tenant-configuracion/{id}`). */

@@ -441,42 +441,17 @@ describe('GuiaNuevaComponent: liquidación', () => {
     it('sin configuración deja los campos editables y la guía recogida e ingresada', fakeAsync(() => {
       avanzar();
       cargarCatalogos(undefined, tipos);
-      expect(component.trayectoInvertido()).toBeNull();
-      expect((fixture.nativeElement as HTMLElement).querySelector('.aviso-invertido')).toBeNull();
       expect(component.form.controls.vr_recaudo.enabled).toBeTrue();
       expect(component.form.controls.codigo_tercero_operacion_fk.enabled).toBeTrue();
       expect(component.permisos().cambiar_valores_guia).toBeFalse();
       fixture.destroy();
     }));
 
-    it('bloquea el recaudo y la operación', fakeAsync(() => {
+    it('bloquea el recaudo', fakeAsync(() => {
       avanzar();
-      cargarCatalogos(undefined, tipos, {
-        bloquear_recaudo: true,
-        bloquear_operacion_cliente: true,
-      });
+      cargarCatalogos(undefined, tipos, { bloquear_recaudo: true });
       expect(component.form.controls.vr_recaudo.disabled).toBeTrue();
       expect(component.form.controls.vr_recaudo.value).toBe(0);
-      expect(component.form.controls.codigo_tercero_operacion_fk.disabled).toBeTrue();
-      fixture.destroy();
-    }));
-
-    it('consulta las condiciones con el origen y el destino invertidos', fakeAsync(() => {
-      avanzar();
-      cargarCatalogos(undefined, tipos, { invertir_origen_destino: true });
-      component.form.patchValue({ codigo_ciudad_destino_fk: '478' });
-      avanzar(400);
-
-      const req = http.expectOne(URL_CONDICION);
-      expect(req.request.body.origen).toBe('478');
-      expect(req.request.body.destino).toBe('385');
-      req.flush(condicion());
-      avanzar();
-
-      expect(component.trayectoInvertido()).toBe('RIONEGRO → MEDELLIN');
-      const texto = (fixture.nativeElement as HTMLElement).querySelector('.resumen')?.textContent;
-      expect(texto).toContain('RIONEGRO → MEDELLIN');
-      expect(texto).toContain('trayecto invertido');
       fixture.destroy();
     }));
 

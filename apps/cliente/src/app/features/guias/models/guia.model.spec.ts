@@ -187,17 +187,6 @@ describe('parametrosCondicion', () => {
     expect(parametros?.producto).toBeNull();
   });
 
-  it('invierte el origen y el destino si el usuario lo tiene configurado', () => {
-    const parametros = parametrosCondicion(
-      { codigo_ciudad_destino_fk: '478' },
-      tercero,
-      '385',
-      true,
-    );
-    expect(parametros?.origen).toBe('478');
-    expect(parametros?.destino).toBe('385');
-  });
-
   it('devuelve null sin destino, origen o lista de precios', () => {
     expect(parametrosCondicion({ codigo_ciudad_destino_fk: null }, tercero, '385')).toBeNull();
     expect(parametrosCondicion({ codigo_ciudad_destino_fk: '478' }, tercero, null)).toBeNull();

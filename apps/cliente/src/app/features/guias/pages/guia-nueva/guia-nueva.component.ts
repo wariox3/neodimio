@@ -206,28 +206,9 @@ export class GuiaNuevaComponent implements OnInit {
     return ciudad?.nombre ? `${ciudad.nombre} [${origen}]` : origen;
   });
 
-  /**
-   * Con `invertir_origen_destino`, trayecto con el que se busca la tarifa (destino → origen),
-   * para que el usuario entienda por qué el valor no es el del trayecto de la guía.
-   * `null` si la opción está apagada o aún no hay destino.
-   */
-  readonly trayectoInvertido = computed(() => {
-    const parametros = this.parametrosCondicion();
-    if (!this.permisos().invertir_origen_destino || !parametros) return null;
-    const nombre = (codigo: string) =>
-      this.ciudades().find((c) => c.codigo_ciudad_pk === codigo)?.nombre ?? codigo;
-    return `${nombre(parametros.origen)} → ${nombre(parametros.destino)}`;
-  });
-
   /** Se consulta de nuevo solo cuando cambia el tipo, el destino o el producto. */
   private readonly parametrosCondicion = computed<CondicionEspecialRequest | null>(
-    () =>
-      parametrosCondicion(
-        this.valores(),
-        this.tercero(),
-        this.origen() ?? null,
-        this.permisos().invertir_origen_destino,
-      ),
+    () => parametrosCondicion(this.valores(), this.tercero(), this.origen() ?? null),
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
   private readonly parametrosCondicion$ = toObservable(this.parametrosCondicion);
@@ -419,10 +400,6 @@ export class GuiaNuevaComponent implements OnInit {
     if (permisos.bloquear_recaudo) {
       this.form.controls.vr_recaudo.setValue(0);
       this.form.controls.vr_recaudo.disable();
-    }
-    // Queda la operación por defecto de la configuración, que se asigna al cargar las operaciones.
-    if (permisos.bloquear_operacion_cliente) {
-      this.form.controls.codigo_tercero_operacion_fk.disable();
     }
   }
 
