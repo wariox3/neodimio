@@ -58,10 +58,8 @@ export interface UsuarioTenantUpdateRequest {
 export type PermisoGuia =
   | 'cambiar_valores_guia'
   | 'bloquear_recaudo'
-  | 'invertir_origen_destino'
   | 'permite_cambiar_adquiriente'
   | 'bloquear_adquiriente_credito'
-  | 'bloquear_operacion_cliente'
   | 'estado_recogido'
   | 'estado_ingreso';
 
@@ -69,10 +67,8 @@ export type PermisoGuia =
 export const PERMISOS_GUIA_POR_DEFECTO: Record<PermisoGuia, boolean> = {
   cambiar_valores_guia: false,
   bloquear_recaudo: false,
-  invertir_origen_destino: false,
   permite_cambiar_adquiriente: false,
   bloquear_adquiriente_credito: false,
-  bloquear_operacion_cliente: false,
   estado_recogido: true,
   estado_ingreso: true,
 };
@@ -90,11 +86,6 @@ export const PERMISOS_GUIA: readonly { campo: PermisoGuia; label: string; hint: 
     hint: 'El recaudo queda en 0 y no lo puede editar.',
   },
   {
-    campo: 'invertir_origen_destino',
-    label: 'Invertir origen y destino',
-    hint: 'Las condiciones se consultan con el trayecto al revés.',
-  },
-  {
     campo: 'permite_cambiar_adquiriente',
     label: 'Cambiar adquiriente',
     hint: 'Puede elegir otro adquiriente para la factura electrónica.',
@@ -103,11 +94,6 @@ export const PERMISOS_GUIA: readonly { campo: PermisoGuia; label: string; hint: 
     campo: 'bloquear_adquiriente_credito',
     label: 'Bloquear adquiriente en crédito',
     hint: 'En las guías a crédito el adquiriente es siempre su cliente.',
-  },
-  {
-    campo: 'bloquear_operacion_cliente',
-    label: 'Bloquear operación del cliente',
-    hint: 'La operación del cliente queda fija en la configurada.',
   },
   {
     campo: 'estado_recogido',

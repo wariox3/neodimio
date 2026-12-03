@@ -91,12 +91,6 @@
               <dt>Origen</dt>
               <dd>{{ origenTexto() }}</dd>
             </div>
-            @if (permisos().invertir_origen_destino) {
-              <div class="resumen__fila">
-                <dt>Tarifa</dt>
-                <dd>{{ trayectoInvertido() ?? 'Elige un destino' }}</dd>
-              </div>
-            }
             <div class="resumen__fila">
               <dt>Peso facturado</dt>
               <dd>{{ pesoFacturado() | number: '1.0-0' }} kg</dd>
@@ -114,15 +108,6 @@
               <dd>$ {{ total() | number: '1.0-0' }}</dd>
             </div>
           </dl>
-          @if (permisos().invertir_origen_destino) {
-            <p class="aviso-invertido" role="note">
-              <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
-              <span>
-                Tu usuario liquida con el trayecto invertido: la tarifa se busca del destino al
-                origen. La guía se guarda con su origen y destino reales.
-              </span>
-            </p>
-          }
           @if (avisoLiquidacion(); as aviso) {
             <small class="form-error">{{ aviso }}</small>
           } @else if (liquidando()) {
@@ -266,13 +251,10 @@
                 optionLabel="label"
                 optionValue="value"
                 placeholder="Seleccione una operación"
-                [showClear]="!permisos().bloquear_operacion_cliente"
+                [showClear]="true"
                 [fluid]="true"
                 appendTo="body"
               />
-              @if (permisos().bloquear_operacion_cliente) {
-                <small class="field__hint">Tu usuario tiene la operación fija.</small>
-              }
             </div>
 
             <div class="field">
