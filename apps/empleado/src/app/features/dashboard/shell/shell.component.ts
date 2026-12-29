@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { DrawerModule } from 'primeng/drawer';
 import { MenuModule } from 'primeng/menu';
+import { TooltipModule } from 'primeng/tooltip';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../auth/services/auth.service';
 import { AsociarEmpresaDialogComponent } from '../components/asociar-empresa-dialog/asociar-empresa-dialog.component';
@@ -43,6 +44,7 @@ export function isNavGroup(item: NavItem): item is NavGroup {
     RouterLinkActive,
     DrawerModule,
     MenuModule,
+    TooltipModule,
     AsociarEmpresaDialogComponent,
     SeleccionarEmpresaDialogComponent,
   ],
@@ -69,7 +71,9 @@ export class ShellComponent {
   readonly seleccionObligatoria = computed(
     () => this.membresiaService.tieneEmpresa() && !this.activeTenantService.hasTenant(),
   );
-  /** "Cambiar empresa" desde el menú del usuario. */
+  /** Con una sola empresa no hay nada que cambiar. */
+  readonly puedeCambiarEmpresa = computed(() => this.membresias().length > 1);
+  /** "Cambiar empresa" desde el icono de la barra o el menú del usuario. */
   readonly cambiarEmpresaVisible = signal(false);
   readonly seleccionVisible = computed(
     () => this.seleccionObligatoria() || this.cambiarEmpresaVisible(),
@@ -91,13 +95,12 @@ export class ShellComponent {
       icon: 'pi pi-user',
       command: () => this.router.navigate([ROUTE_PATHS.dashboard.perfil]),
     },
-    // Con una sola empresa no hay nada que cambiar.
-    ...(this.membresias().length > 1
+    ...(this.puedeCambiarEmpresa()
       ? [
           {
             label: 'Cambiar empresa',
             icon: 'pi pi-building',
-            command: () => this.cambiarEmpresaVisible.set(true),
+            command: () => this.abrirCambiarEmpresa(),
           },
         ]
       : []),
@@ -125,12 +128,22 @@ export class ShellComponent {
     });
   }
 
+  abrirCambiarEmpresa(): void {
+    this.cambiarEmpresaVisible.set(true);
+  }
+
   onSeleccionVisibleChange(visible: boolean): void {
     if (!visible) this.cambiarEmpresaVisible.set(false);
   }
 
   /** Fija la empresa y vuelve al inicio: lo que se estaba viendo era de la anterior. */
   onEmpresaSeleccionada(membresia: Membresia): void {
+    // Elegir la que ya está activa solo cierra el modal.
+    if (membresia.tenant_id === this.activeTenantService.tenantId()) {
+      this.cambiarEmpresaVisible.set(false);
+      return;
+    }
+
     this.activeTenantService.set({
       id: membresia.tenant_id,
       nombre: membresia.tenant_nombre?.trim() || `Empresa ${membresia.tenant_id}`,

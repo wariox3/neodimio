@@ -1,8 +1,9 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { LoadingSpinnerComponent, EmptyStateComponent, ErrorAlertComponent } from '@semantica/ui';
-import { extractErrorMessage } from '@semantica/core';
+import { ActiveTenantService, extractErrorMessage } from '@semantica/core';
 import { ButtonModule } from 'primeng/button';
+import { Subscription } from 'rxjs';
 import { EnlacesService } from '../../services/enlaces.service';
 import { Enlace } from '../../models/enlace.model';
 
@@ -19,22 +20,30 @@ import { Enlace } from '../../models/enlace.model';
   templateUrl: './enlaces-card.component.html',
   styleUrl: './enlaces-card.component.scss',
 })
-export class EnlacesCardComponent implements OnInit {
+export class EnlacesCardComponent {
   private readonly enlacesService = inject(EnlacesService);
+  private readonly tenantId = inject(ActiveTenantService).tenantId;
+  private consulta?: Subscription;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly enlaces = signal<Enlace[]>([]);
 
-  ngOnInit(): void {
-    this.loadEnlaces();
+  constructor() {
+    // Los enlaces son de cada empresa: se recargan al cambiarla sin salir del inicio.
+    effect((onCleanup) => {
+      this.tenantId();
+      untracked(() => this.loadEnlaces());
+      onCleanup(() => this.consulta?.unsubscribe());
+    });
   }
 
   loadEnlaces(): void {
+    this.consulta?.unsubscribe();
     this.loading.set(true);
     this.error.set(null);
 
-    this.enlacesService.getEnlaces().subscribe({
+    this.consulta = this.enlacesService.getEnlaces().subscribe({
       next: (data) => {
         this.enlaces.set(data);
         this.loading.set(false);

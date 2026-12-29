@@ -12,6 +12,19 @@
 
     <div class="navbar-end">
       @if (currentUser()) {
+        @if (puedeCambiarEmpresa()) {
+          <button
+            type="button"
+            class="empresa-switch"
+            aria-label="Cambiar empresa"
+            aria-haspopup="dialog"
+            pTooltip="Cambiar empresa"
+            tooltipPosition="bottom"
+            (click)="abrirCambiarEmpresa()"
+          >
+            <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
+          </button>
+        }
         <div class="user-menu-trigger" (click)="userMenu.toggle($event)">
           <div class="user-avatar">{{ avatarLabel() }}</div>
           <div class="user-details">
