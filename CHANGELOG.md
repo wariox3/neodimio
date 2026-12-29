@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.0.29](https://github.com/wariox3/neodimio/compare/v0.0.28...v0.0.29) (2026-12-29)
+
+### Features
+
+- add active tenant display and improve user menu formatting ([c4f8e2e](https://github.com/wariox3/neodimio/commit/c4f8e2e8b6d37d0e43b03eac10f9519fd1444bb6))
+- add empresa switch button and related functionality in shell component ([7b85412](https://github.com/wariox3/neodimio/commit/7b854127786e0f03401c28ba8f2549566b30f959))
+- add new service quotation component and detail page ([d4418c4](https://github.com/wariox3/neodimio/commit/d4418c4f257a5928614ee6fc829f53b9f2be6104))
+- add user tenant management with filters and update functionality ([0575cad](https://github.com/wariox3/neodimio/commit/0575cada03b387fb93ba0251f998c45cc9601507))
+- ajustes aplicacion clientes ([76b7264](https://github.com/wariox3/neodimio/commit/76b7264443e7848072148eb3e685cfef85959724))
+- Ajustes generales aplicacion cliente ([144e538](https://github.com/wariox3/neodimio/commit/144e53809b9e80a231025e1a72b6472482a28773))
+- AJustes generales plataforma cliente - CRM - OPERACION - RECURSO HUMANO ([6f36b31](https://github.com/wariox3/neodimio/commit/6f36b3169e6e9149f3191da94cc6e6395e44db81))
+- AJustes invitacion clientes y aceptación desde portal clientes ([192ca43](https://github.com/wariox3/neodimio/commit/192ca43d8981043d881d437bb3bfc262a8bea87d))
+- Ajustes portal clientes ([6745311](https://github.com/wariox3/neodimio/commit/6745311d5d0996f8d0f65a09e2f3519e557173fe))
+- **autorizacion-arma:** add authorization module with list and print functionality ([c9a7ae0](https://github.com/wariox3/neodimio/commit/c9a7ae0638d6f14496e00fe11b369ccdfd4aac60))
+- **cliente:** add user menu component and shared styles for listings ([d04d5e6](https://github.com/wariox3/neodimio/commit/d04d5e6dbbfce84f21107b777d2d854c02aefbea))
+- **core:** compartir dominio de guías y usar formato es-co ([05b1016](https://github.com/wariox3/neodimio/commit/05b1016a4c835655524ad028895e701f2faaaf17))
+- **empleado:** permitir continuar sin seleccionar empresa ([6dd0e0c](https://github.com/wariox3/neodimio/commit/6dd0e0c381d3aa5bd8a62001cf41e42a37b47876))
+- **erp:** agregar listado y detalle de guías en transporte ([b744eed](https://github.com/wariox3/neodimio/commit/b744eed06a288973b68402d32da4514d06efd70e))
+- **erp:** agregar módulo transporte con administrador de guías ([c4ecad2](https://github.com/wariox3/neodimio/commit/c4ecad2514515721f8226371f51dc33ab08263e4))
+- **erp:** agregar opciones y consulta de ficheros en detalle de guía ([31e06eb](https://github.com/wariox3/neodimio/commit/31e06eb4082cdae3c8c2b9ca7b33ef54d3947b9b))
+- **erp:** mostrar el id en la tabla de ficheros ([1d3b8b8](https://github.com/wariox3/neodimio/commit/1d3b8b8d7e03de7128259df22d4f9e3edb3f8e93))
+- implement invitation management with listing and deletion functionality ([1a10542](https://github.com/wariox3/neodimio/commit/1a10542f55bd9fb1437ec485332ce1fb6d49ef4e))
+- implement user registration functionality with form validation and API integration ([bc20d85](https://github.com/wariox3/neodimio/commit/bc20d85bf19eb183f38c315cb9ab871f19dbdff8))
+- **perfil:** add functionality to exit company with confirmation dialog ([a75ce91](https://github.com/wariox3/neodimio/commit/a75ce91b3dc33a4a15932ded81f90bdc306205e9))
+- **personal:** implement personal profile management with CRUD operations and UI components ([ac06cfb](https://github.com/wariox3/neodimio/commit/ac06cfbc19b7e8b9b59504f8b9068bc8d6a2837a))
+- refactor empresa handling in perfil page and cambiar empresa dialog ([dc44327](https://github.com/wariox3/neodimio/commit/dc4432771a6b2013880f4b1a3f0e8c9033b21178))
+- remove 'invertir_origen_destino' permission and related logic from Guia component ([4aba873](https://github.com/wariox3/neodimio/commit/4aba873756f7d0a28a5ab77c5548e2134dbcdb20))
+- **seguridad-social:** add seguridad social module with list and file download functionality ([15147e2](https://github.com/wariox3/neodimio/commit/15147e2bec72523791749c3cfb49c6c333ef65fc))
+- **shell:** update expanded groups and modify nav items for improved navigation ([a6f878f](https://github.com/wariox3/neodimio/commit/a6f878fcd5dcb897b684a758ee31acf74c6b43b4))
+- **ui:** agregar breadcrumb y usarlo en las pantallas de guías ([52d0046](https://github.com/wariox3/neodimio/commit/52d0046521be42b4ff9067523fc5e221a8f7653c))
+- **ui:** agregar tabla de datos y usarla en guías del erp ([adca6e2](https://github.com/wariox3/neodimio/commit/adca6e2c3c91a91e94496b56656e6f4ea53010d6))
+- **ui:** agregar tarjeta de detalle con barra de título ([36d5747](https://github.com/wariox3/neodimio/commit/36d574748c707ca6f6b173769b29f04426b29701))
+
+### Bug Fixes
+
+- **auth:** evitar cierres de sesión indebidos en el refresh ([a23ec50](https://github.com/wariox3/neodimio/commit/a23ec50621a0942d4e2af19e59e4d480071c1d0f))
+- **env:** actualizar site key de turnstile en staging ([e9736fa](https://github.com/wariox3/neodimio/commit/e9736fa901b7d4ba6c656d4b0da1541ebe761781))
+- **erp:** mostrar el id en la miga del detalle de guía ([bb37cf6](https://github.com/wariox3/neodimio/commit/bb37cf62ef5a9d114590568a5c23aa3d5f88b0b5))
+- **erp:** permitir abrir el menú móvil en áreas sin sidebar ([5d09d05](https://github.com/wariox3/neodimio/commit/5d09d05932c9e7df03cc7603ba130e3d77489b27))
+- update apiUrl and turnstileSiteKey in production environment ([1870845](https://github.com/wariox3/neodimio/commit/18708453686082dd0696c5ef613f5a94bdccc2a5))
+- update turnstileSiteKey in production environment ([73472eb](https://github.com/wariox3/neodimio/commit/73472eb39ebd10b3d13c1b771dfeea4d1b87f313))
+
 ## [0.0.28](https://github.com/wariox3/neodimio/compare/v0.0.27...v0.0.28) (2026-10-23)
 
 ### Features
