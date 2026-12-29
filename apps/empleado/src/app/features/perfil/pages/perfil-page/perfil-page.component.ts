@@ -7,7 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { AvatarModule } from 'primeng/avatar';
 import { DividerModule } from 'primeng/divider';
-import { PageHeaderComponent, TrimInputDirective } from '@semantica/ui';
+import { ErrorAlertComponent, PageHeaderComponent, TrimInputDirective } from '@semantica/ui';
 import {
   ActiveTenantService,
   ToastService,
@@ -31,6 +31,7 @@ import { MembresiaService } from '../../../dashboard/services/membresia.service'
     AvatarModule,
     DividerModule,
     PageHeaderComponent,
+    ErrorAlertComponent,
     CambiarEmpresaDialogComponent,
     TrimInputDirective,
   ],
@@ -43,7 +44,7 @@ export class PerfilPageComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly activeTenant = inject(ActiveTenantService).tenant;
+  private readonly activeTenant = inject(ActiveTenantService);
   private readonly membresiaService = inject(MembresiaService);
 
   readonly isLoading = signal(true);
@@ -53,10 +54,18 @@ export class PerfilPageComponent implements OnInit {
 
   private readonly detalle = signal<PerfilDetalle | null>(null);
 
-  readonly hasTenant = this.authService.hasTenant;
+  readonly empresasCargadas = this.membresiaService.cargadas;
+  readonly empresasError = signal(false);
 
-  /** Empresa elegida actualmente. */
-  readonly empresaActual = computed(() => this.activeTenant()?.nombre ?? null);
+  /** Empresas a las que está asociado el usuario, con la elegida marcada. */
+  readonly empresas = computed(() =>
+    (this.membresiaService.membresias() ?? []).map((m) => ({
+      id: m.id,
+      nombre: m.tenant_nombre?.trim() || `Empresa ${m.tenant_id}`,
+      activo: m.activo,
+      actual: m.tenant_id === this.activeTenant.tenantId(),
+    })),
+  );
 
   readonly userInitials = computed(() => {
     const d = this.detalle();
@@ -113,6 +122,16 @@ export class PerfilPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDetalle();
+    this.cargarEmpresas();
+  }
+
+  /** Reutiliza las empresas ya consultadas por el shell; solo las pide si faltan. */
+  cargarEmpresas(): void {
+    this.empresasError.set(false);
+    this.membresiaService
+      .asegurar()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => this.empresasError.set(true) });
   }
 
   private loadDetalle(): void {

@@ -4,7 +4,7 @@ import { DialogModule } from 'primeng/dialog';
 import { AutoCompleteModule, AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
-import { ActiveTenantService, ToastService, extractErrorMessage } from '@semantica/core';
+import { ToastService, extractErrorMessage } from '@semantica/core';
 import { AuthService } from '../../../auth/services/auth.service';
 import { Tenant } from '../../../dashboard/models/tenant.model';
 import { MembresiaService } from '../../../dashboard/services/membresia.service';
@@ -29,7 +29,6 @@ type Step = 'select' | 'confirm';
 export class CambiarEmpresaDialogComponent {
   private readonly authService = inject(AuthService);
   private readonly toastService = inject(ToastService);
-  private readonly activeTenant = inject(ActiveTenantService).tenant;
   private readonly membresiaService = inject(MembresiaService);
 
   readonly visible = model(false);
@@ -42,12 +41,6 @@ export class CambiarEmpresaDialogComponent {
   readonly errorMessage = signal<string | null>(null);
 
   selectedTenant: Tenant | null = null;
-
-  /** Empresa elegida actualmente. */
-  readonly empresaActual = computed(() => {
-    const tenant = this.activeTenant();
-    return tenant ? { id: tenant.id, nombre: tenant.nombre } : null;
-  });
 
   /** Empresas a las que el usuario ya pertenece: no se puede asociar de nuevo. */
   private readonly empresasAsociadas = computed(
