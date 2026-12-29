@@ -12,6 +12,19 @@
 
     <div class="navbar-end">
       @if (currentUser()) {
+        @if (puedeCambiarEmpresa()) {
+          <button
+            type="button"
+            class="empresa-switch"
+            aria-label="Cambiar empresa"
+            aria-haspopup="dialog"
+            pTooltip="Cambiar empresa"
+            tooltipPosition="bottom"
+            (click)="abrirCambiarEmpresa()"
+          >
+            <i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i>
+          </button>
+        }
         <div class="user-menu-trigger" (click)="userMenu.toggle($event)">
           <div class="user-avatar">{{ avatarLabel() }}</div>
           <div class="user-details">
@@ -32,6 +45,14 @@
       <i class="pi pi-info-circle"></i>
       <span>Tu cuenta no está asociada a ninguna empresa.</span>
       <button class="tenant-banner__btn" (click)="openDialog()">Asociar empresa</button>
+    </div>
+  } @else if (sinSeleccion() && !seleccionObligatoria()) {
+    <div class="tenant-banner">
+      <i class="pi pi-info-circle"></i>
+      <span>No has seleccionado una empresa.</span>
+      <button class="tenant-banner__btn" (click)="abrirCambiarEmpresa()">
+        Seleccionar empresa
+      </button>
     </div>
   }
 
@@ -62,13 +83,15 @@
   </nav>
 </p-drawer>
 
-<!-- Template compartido para la navegación -->
-<ng-template #navTpl let-items>
+<!-- Template compartido para la navegación. Se llama a sí mismo para pintar los subgrupos. -->
+<ng-template #navTpl let-items let-nested="nested">
   @for (item of items; track item.label) {
     @if (isNavGroup(item)) {
       <!-- Grupo colapsable -->
       <button
+        type="button"
         class="nav-group-header"
+        [class.nav-group-header--child]="nested"
         [class.expanded]="isExpanded(item.label)"
         (click)="toggleGroup(item.label)"
         [attr.aria-expanded]="isExpanded(item.label)"
@@ -79,33 +102,23 @@
       </button>
       @if (isExpanded(item.label)) {
         <div class="nav-children">
-          @for (child of item.children; track child.route) {
-            @if (child.disabled || (child.requiresTenant && !hasTenant())) {
-              <span class="nav-item nav-item--child nav-item--disabled">
-                <i [class]="child.icon"></i>
-                <span>{{ child.label }}</span>
-                @if (child.disabledLabel) {
-                  <span class="nav-item__badge">{{ child.disabledLabel }}</span>
-                }
-              </span>
-            } @else {
-              <a
-                class="nav-item nav-item--child"
-                [routerLink]="child.route"
-                routerLinkActive="active"
-                (click)="drawerVisible.set(false)"
-              >
-                <i [class]="child.icon"></i>
-                <span>{{ child.label }}</span>
-              </a>
-            }
-          }
+          <ng-container
+            *ngTemplateOutlet="navTpl; context: { $implicit: item.children, nested: true }"
+          />
         </div>
       }
+    } @else if (item.disabled || (item.requiresTenant && !hasTenant())) {
+      <span class="nav-item nav-item--disabled" [class.nav-item--child]="nested">
+        <i [class]="item.icon"></i>
+        <span>{{ item.label }}</span>
+        @if (item.disabledLabel) {
+          <span class="nav-item__badge">{{ item.disabledLabel }}</span>
+        }
+      </span>
     } @else {
-      <!-- Ítem directo -->
       <a
         class="nav-item"
+        [class.nav-item--child]="nested"
         [routerLink]="item.route"
         routerLinkActive="active"
         (click)="drawerVisible.set(false)"
@@ -126,4 +139,5 @@
   [actualId]="activeTenant()?.id ?? null"
   [closable]="!seleccionObligatoria()"
   (seleccionada)="onEmpresaSeleccionada($event)"
+  (omitida)="onSeleccionOmitida()"
 />

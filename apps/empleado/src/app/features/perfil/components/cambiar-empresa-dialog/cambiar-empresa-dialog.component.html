@@ -10,13 +10,6 @@
   <!-- ─── Paso 1: seleccionar empresa ─────────────────────────────────────── -->
   @if (step() === 'select') {
     <div class="cambiar-form">
-      @if (empresaActual(); as actual) {
-        <div class="cambiar-form__actual">
-          <span class="cambiar-form__actual-label">Empresa actual</span>
-          <span class="cambiar-form__actual-name">{{ actual.nombre }}</span>
-        </div>
-      }
-
       <p class="cambiar-form__desc">
         Busca la empresa que quieres agregar a tu cuenta. Tus empresas actuales se conservan.
       </p>

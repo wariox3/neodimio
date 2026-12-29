@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { DrawerModule } from 'primeng/drawer';
 import { MenuModule } from 'primeng/menu';
+import { TooltipModule } from 'primeng/tooltip';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../auth/services/auth.service';
 import { AsociarEmpresaDialogComponent } from '../components/asociar-empresa-dialog/asociar-empresa-dialog.component';
@@ -24,7 +25,8 @@ interface NavChild {
 interface NavGroup {
   label: string;
   icon: string;
-  children: NavChild[];
+  /** Opciones o subgrupos. */
+  children: NavItem[];
 }
 
 type NavItem = NavChild | NavGroup;
@@ -43,6 +45,7 @@ export function isNavGroup(item: NavItem): item is NavGroup {
     RouterLinkActive,
     DrawerModule,
     MenuModule,
+    TooltipModule,
     AsociarEmpresaDialogComponent,
     SeleccionarEmpresaDialogComponent,
   ],
@@ -65,11 +68,18 @@ export class ShellComponent {
     () => this.membresiaService.cargadas() && !this.membresiaService.tieneEmpresa(),
   );
 
-  /** Con empresas y ninguna elegida, hay que elegir antes de continuar. */
-  readonly seleccionObligatoria = computed(
+  /** Tiene empresas, pero ninguna elegida. */
+  readonly sinSeleccion = computed(
     () => this.membresiaService.tieneEmpresa() && !this.activeTenantService.hasTenant(),
   );
-  /** "Cambiar empresa" desde el menú del usuario. */
+
+  /** Sin empresa elegida hay que elegir una, salvo que ya se decidiera continuar sin ella. */
+  readonly seleccionObligatoria = computed(
+    () => this.sinSeleccion() && !this.membresiaService.seleccionOmitida(),
+  );
+  /** Con una sola empresa no hay nada que cambiar. */
+  readonly puedeCambiarEmpresa = computed(() => this.membresias().length > 1);
+  /** Modal abierto a petición: icono de la barra, menú del usuario o aviso sin empresa. */
   readonly cambiarEmpresaVisible = signal(false);
   readonly seleccionVisible = computed(
     () => this.seleccionObligatoria() || this.cambiarEmpresaVisible(),
@@ -87,17 +97,16 @@ export class ShellComponent {
 
   readonly userMenuItems = computed<MenuItem[]>(() => [
     {
-      label: 'Mi perfil',
+      label: 'Mi cuenta',
       icon: 'pi pi-user',
       command: () => this.router.navigate([ROUTE_PATHS.dashboard.perfil]),
     },
-    // Con una sola empresa no hay nada que cambiar.
-    ...(this.membresias().length > 1
+    ...(this.puedeCambiarEmpresa()
       ? [
           {
             label: 'Cambiar empresa',
             icon: 'pi pi-building',
-            command: () => this.cambiarEmpresaVisible.set(true),
+            command: () => this.abrirCambiarEmpresa(),
           },
         ]
       : []),
@@ -125,12 +134,27 @@ export class ShellComponent {
     });
   }
 
+  abrirCambiarEmpresa(): void {
+    this.cambiarEmpresaVisible.set(true);
+  }
+
   onSeleccionVisibleChange(visible: boolean): void {
     if (!visible) this.cambiarEmpresaVisible.set(false);
   }
 
+  /** Continúa sin empresa: el aviso superior permite elegirla después. */
+  onSeleccionOmitida(): void {
+    this.membresiaService.omitirSeleccion();
+  }
+
   /** Fija la empresa y vuelve al inicio: lo que se estaba viendo era de la anterior. */
   onEmpresaSeleccionada(membresia: Membresia): void {
+    // Elegir la que ya está activa solo cierra el modal.
+    if (membresia.tenant_id === this.activeTenantService.tenantId()) {
+      this.cambiarEmpresaVisible.set(false);
+      return;
+    }
+
     this.activeTenantService.set({
       id: membresia.tenant_id,
       nombre: membresia.tenant_nombre?.trim() || `Empresa ${membresia.tenant_id}`,
@@ -141,7 +165,7 @@ export class ShellComponent {
   }
 
   /** Conjuntos de labels de grupos actualmente expandidos */
-  readonly expandedGroups = signal<Set<string>>(new Set(['Consultas', 'Utilidades', 'Finanzas']));
+  readonly expandedGroups = signal<Set<string>>(new Set(['Empresa', 'Personal', 'Finanzas']));
 
   readonly navItems: NavItem[] = [
     {
@@ -150,8 +174,8 @@ export class ShellComponent {
       route: ROUTE_PATHS.dashboard.inicio,
     },
     {
-      label: 'Consultas',
-      icon: 'pi pi-search',
+      label: 'Empresa',
+      icon: 'pi pi-building',
       children: [
         {
           label: 'Pagos',
@@ -201,17 +225,22 @@ export class ShellComponent {
           route: ROUTE_PATHS.dashboard.reportesProgramacion,
           requiresTenant: true,
         },
-      ],
-    },
-    {
-      label: 'Utilidades',
-      icon: 'pi pi-wrench',
-      children: [
         {
           label: 'Actualizar información',
           icon: 'pi pi-user-edit',
           route: ROUTE_PATHS.dashboard.actualizarInformacion,
           requiresTenant: true,
+        },
+        {
+          label: 'Personal',
+          icon: 'pi pi-user',
+          children: [
+            {
+              label: 'Perfil',
+              icon: 'pi pi-id-card',
+              route: ROUTE_PATHS.dashboard.personalPerfil,
+            },
+          ],
         },
       ],
     },
@@ -231,6 +260,7 @@ export class ShellComponent {
           icon: 'pi pi-dollar',
           route: ROUTE_PATHS.dashboard.anticipoNomina,
           requiresTenant: true,
+          disabled: true,
         },
       ],
     },

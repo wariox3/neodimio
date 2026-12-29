@@ -125,11 +125,20 @@
     }
   }
 
-  &__row {
+  &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   &__empty {
@@ -151,6 +160,13 @@
   align-items: center;
   gap: 0.875rem;
   min-width: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--p-surface-200);
+  border-radius: 10px;
+
+  &--actual {
+    border-color: color-mix(in srgb, var(--p-primary-color) 40%, transparent);
+  }
 
   &__icon {
     flex-shrink: 0;
@@ -168,14 +184,9 @@
     }
   }
 
-  &__info {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    min-width: 0;
-  }
-
   &__name {
+    flex: 1;
+    min-width: 0;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--p-text-color);
@@ -184,9 +195,21 @@
     text-overflow: ellipsis;
   }
 
-  &__label {
-    font-size: 0.75rem;
-    color: var(--p-text-muted-color);
+  &__tag {
+    flex-shrink: 0;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--p-primary-color) 25%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
+    color: var(--p-primary-color);
+    font-size: 0.6875rem;
+    font-weight: 600;
+
+    &--inactiva {
+      border-color: var(--p-red-200);
+      background: var(--p-red-50);
+      color: var(--p-red-600);
+    }
   }
 }
 
@@ -299,13 +322,13 @@
   .profile-empresa {
     padding: 1.25rem;
 
-    &__row {
+    &__header {
       flex-direction: column;
       align-items: stretch;
-    }
 
-    ::ng-deep .p-button {
-      width: 100%;
+      ::ng-deep .p-button {
+        width: 100%;
+      }
     }
   }
 

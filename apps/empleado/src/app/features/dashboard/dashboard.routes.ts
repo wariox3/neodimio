@@ -16,6 +16,10 @@ export const DASHBOARD_ROUTES: Routes = [
         loadChildren: () => import('../perfil/perfil.routes').then((m) => m.PERFIL_ROUTES),
       },
       {
+        path: 'personal',
+        loadChildren: () => import('../personal/personal.routes').then((m) => m.PERSONAL_ROUTES),
+      },
+      {
         path: 'pagos',
         canActivate: [tenantGuard],
         loadChildren: () => import('../pagos/pagos.routes').then((m) => m.PAGOS_ROUTES),

@@ -21,7 +21,10 @@ export const ROUTE_PATHS = {
     actualizarInformacion: '/dashboard/actualizar-informacion',
     creditos: '/dashboard/creditos',
     anticipoNomina: '/dashboard/anticipo-nomina',
+    /** Cuenta del usuario y sus empresas. */
     perfil: '/dashboard/perfil',
+    /** Datos personales del usuario, independientes de la empresa. */
+    personalPerfil: '/dashboard/personal/perfil',
   },
   legal: {
     politicaPrivacidad: '/politica-de-privacidad',

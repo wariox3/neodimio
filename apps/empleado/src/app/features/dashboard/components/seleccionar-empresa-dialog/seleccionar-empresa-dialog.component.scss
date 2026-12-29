@@ -8,11 +8,27 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  max-height: 360px;
+  // Se encoge en pantallas bajas para que solo haga scroll la lista y no todo el modal:
+  // 90dvh es el alto máximo del modal y 230px lo que ocupa el resto del contenido.
+  max-height: clamp(140px, calc(90dvh - 230px), 360px);
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
   list-style: none;
+}
+
+.seleccionar__omitir {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.seleccionar__nota {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--p-text-muted-color);
 }
 
 .empresa-opcion {

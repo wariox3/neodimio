@@ -41,6 +41,33 @@
   gap: 0.75rem;
 }
 
+.empresa-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--p-text-muted-color);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--nav-hover-background);
+    color: var(--p-primary-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+
 .user-menu-trigger {
   display: flex;
   align-items: center;
@@ -214,6 +241,16 @@
 
   &.expanded {
     color: var(--p-text-color);
+  }
+
+  // Subgrupo: se alinea con las opciones de su mismo nivel.
+  &--child {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+
+    > i:first-child {
+      font-size: 0.875rem;
+    }
   }
 }
 

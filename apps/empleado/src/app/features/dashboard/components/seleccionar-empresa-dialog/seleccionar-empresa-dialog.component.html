@@ -35,4 +35,19 @@
       </li>
     }
   </ul>
+
+  @if (!closable()) {
+    <div class="seleccionar__omitir">
+      <p-button
+        label="Continuar sin seleccionar"
+        severity="secondary"
+        [outlined]="true"
+        [fluid]="true"
+        (onClick)="omitida.emit()"
+      />
+      <small class="seleccionar__nota">
+        Los módulos que requieren empresa no estarán disponibles hasta que elijas una.
+      </small>
+    </div>
+  }
 </p-dialog>

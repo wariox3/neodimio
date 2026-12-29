@@ -1,5 +1,5 @@
 <div class="page-container">
-  <app-page-header title="Mi perfil" subtitle="Consulta y actualiza tu información personal" />
+  <app-page-header title="Mi cuenta" subtitle="Consulta y actualiza los datos de tu cuenta" />
 
   @if (isLoading()) {
     <div class="profile-loading">
@@ -7,183 +7,214 @@
       <span>Cargando información...</span>
     </div>
   } @else {
-  <div class="profile-layout">
-    <!-- Profile Header Card -->
-    <div class="profile-header">
-      <div class="profile-header__banner"></div>
-      <div class="profile-header__info">
-        <p-avatar
-          [label]="userInitials()"
-          size="xlarge"
-          shape="circle"
-          styleClass="profile-header__avatar"
-        />
-        <div class="profile-header__details">
-          <h2 class="profile-header__name">{{ userFullName() }}</h2>
-          <p class="profile-header__email">
-            <i class="pi pi-envelope"></i>
-            {{ userEmail() }}
-          </p>
+    <div class="profile-layout">
+      <!-- Profile Header Card -->
+      <div class="profile-header">
+        <div class="profile-header__banner"></div>
+        <div class="profile-header__info">
+          <p-avatar
+            [label]="userInitials()"
+            size="xlarge"
+            shape="circle"
+            styleClass="profile-header__avatar"
+          />
+          <div class="profile-header__details">
+            <h2 class="profile-header__name">{{ userFullName() }}</h2>
+            <p class="profile-header__email">
+              <i class="pi pi-envelope"></i>
+              {{ userEmail() }}
+            </p>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Company Card -->
-    <div class="profile-empresa">
-      <h3 class="profile-empresa__title">
-        <i class="pi pi-building"></i>
-        Empresa vinculada
-      </h3>
+      <!-- Form Card -->
+      <div class="profile-card">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          @if (errorMessage()) {
+            <p-message severity="error" [text]="errorMessage()!" styleClass="w-full mb-4" />
+          }
 
-      @if (hasTenant()) {
-        <div class="profile-empresa__row">
-          <div class="empresa-card">
-            <div class="empresa-card__icon">
-              <i class="pi pi-building"></i>
+          <!-- Personal Information Section -->
+          <div class="profile-section">
+            <h3 class="profile-section__title">
+              <i class="pi pi-id-card"></i>
+              Información personal
+            </h3>
+
+            <div class="profile-form-grid">
+              <div class="field">
+                <label for="nombres" class="field__label">Nombres</label>
+                <input
+                  pInputText
+                  id="nombres"
+                  type="text"
+                  formControlName="nombres"
+                  fluid
+                  [invalid]="nombresControl.invalid && nombresControl.touched"
+                  aria-describedby="nombres-error"
+                />
+                @if (nombresControl.invalid && nombresControl.touched) {
+                  <small id="nombres-error" class="form-error">
+                    @if (nombresControl.hasError('required')) {
+                      Los nombres son obligatorios
+                    } @else if (nombresControl.hasError('minlength')) {
+                      Mínimo 2 caracteres
+                    }
+                  </small>
+                }
+              </div>
+
+              <div class="field">
+                <label for="apellidos" class="field__label">Apellidos</label>
+                <input
+                  pInputText
+                  id="apellidos"
+                  type="text"
+                  formControlName="apellidos"
+                  fluid
+                  [invalid]="apellidosControl.invalid && apellidosControl.touched"
+                  aria-describedby="apellidos-error"
+                />
+                @if (apellidosControl.invalid && apellidosControl.touched) {
+                  <small id="apellidos-error" class="form-error">
+                    @if (apellidosControl.hasError('required')) {
+                      Los apellidos son obligatorios
+                    } @else if (apellidosControl.hasError('minlength')) {
+                      Mínimo 2 caracteres
+                    }
+                  </small>
+                }
+              </div>
             </div>
-            <div class="empresa-card__info">
-              <span class="empresa-card__name">{{ empresaActual() }}</span>
-              <span class="empresa-card__label">Empresa actual</span>
-            </div>
-          </div>
-          <p-button
-            label="Asociar otra empresa"
-            icon="pi pi-plus"
-            severity="secondary"
-            [outlined]="true"
-            (click)="cambiarEmpresaVisible.set(true)"
-          />
-        </div>
-      } @else {
-        <p class="profile-empresa__empty">
-          <i class="pi pi-info-circle"></i>
-          Aún no estás vinculado a ninguna empresa.
-        </p>
-      }
-    </div>
 
-    <!-- Form Card -->
-    <div class="profile-card">
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        @if (errorMessage()) {
-          <p-message severity="error" [text]="errorMessage()!" styleClass="w-full mb-4" />
-        }
-
-        <!-- Personal Information Section -->
-        <div class="profile-section">
-          <h3 class="profile-section__title">
-            <i class="pi pi-id-card"></i>
-            Información personal
-          </h3>
-
-          <div class="profile-form-grid">
             <div class="field">
-              <label for="nombres" class="field__label">Nombres</label>
+              <label for="numero_identificacion" class="field__label">
+                Número de identificación
+              </label>
               <input
                 pInputText
-                id="nombres"
+                id="numero_identificacion"
                 type="text"
-                formControlName="nombres"
+                formControlName="numero_identificacion"
                 fluid
-                [invalid]="nombresControl.invalid && nombresControl.touched"
-                aria-describedby="nombres-error"
+                [invalid]="identificacionControl.invalid && identificacionControl.touched"
+                aria-describedby="identificacion-error"
               />
-              @if (nombresControl.invalid && nombresControl.touched) {
-                <small id="nombres-error" class="form-error">
-                  @if (nombresControl.hasError('required')) {
-                    Los nombres son obligatorios
-                  } @else if (nombresControl.hasError('minlength')) {
-                    Mínimo 2 caracteres
-                  }
+              @if (isIdentificacionLocked()) {
+                <small class="field__hint field__hint--locked">
+                  <i class="pi pi-lock"></i>
+                  Vinculado a una empresa · no es posible modificarlo
                 </small>
-              }
-            </div>
-
-            <div class="field">
-              <label for="apellidos" class="field__label">Apellidos</label>
-              <input
-                pInputText
-                id="apellidos"
-                type="text"
-                formControlName="apellidos"
-                fluid
-                [invalid]="apellidosControl.invalid && apellidosControl.touched"
-                aria-describedby="apellidos-error"
-              />
-              @if (apellidosControl.invalid && apellidosControl.touched) {
-                <small id="apellidos-error" class="form-error">
-                  @if (apellidosControl.hasError('required')) {
-                    Los apellidos son obligatorios
-                  } @else if (apellidosControl.hasError('minlength')) {
-                    Mínimo 2 caracteres
-                  }
+              } @else if (identificacionControl.invalid && identificacionControl.touched) {
+                <small id="identificacion-error" class="form-error">
+                  El número de identificación es obligatorio
                 </small>
               }
             </div>
           </div>
 
-          <div class="field">
-            <label for="numero_identificacion" class="field__label">
-              Número de identificación
-            </label>
-            <input
-              pInputText
-              id="numero_identificacion"
-              type="text"
-              formControlName="numero_identificacion"
-              fluid
-              [invalid]="identificacionControl.invalid && identificacionControl.touched"
-              aria-describedby="identificacion-error"
-            />
-            @if (isIdentificacionLocked()) {
-              <small class="field__hint field__hint--locked">
+          <p-divider />
+
+          <!-- Contact Information Section -->
+          <div class="profile-section">
+            <h3 class="profile-section__title">
+              <i class="pi pi-envelope"></i>
+              Información de contacto
+            </h3>
+
+            <div class="field">
+              <label for="email" class="field__label">Correo electrónico</label>
+              <input pInputText id="email" type="email" formControlName="email" fluid />
+              <small class="field__hint">
                 <i class="pi pi-lock"></i>
-                Vinculado a una empresa · no es posible modificarlo
+                El correo electrónico no se puede modificar
               </small>
-            } @else if (identificacionControl.invalid && identificacionControl.touched) {
-              <small id="identificacion-error" class="form-error">
-                El número de identificación es obligatorio
-              </small>
-            }
+            </div>
           </div>
-        </div>
 
-        <p-divider />
+          <!-- Actions -->
+          <div class="profile-actions">
+            <p-button
+              type="submit"
+              label="Guardar cambios"
+              icon="pi pi-check"
+              [loading]="isSaving()"
+              [disabled]="isSaving() || form.pristine"
+            />
+          </div>
+        </form>
+      </div>
 
-        <!-- Contact Information Section -->
-        <div class="profile-section">
-          <h3 class="profile-section__title">
-            <i class="pi pi-envelope"></i>
-            Información de contacto
+      <!-- Companies Card -->
+      <div class="profile-empresa">
+        <div class="profile-empresa__header">
+          <h3 class="profile-empresa__title">
+            <i class="pi pi-building"></i>
+            Empresas vinculadas
           </h3>
-
-          <div class="field">
-            <label for="email" class="field__label">Correo electrónico</label>
-            <input pInputText id="email" type="email" formControlName="email" fluid />
-            <small class="field__hint">
-              <i class="pi pi-lock"></i>
-              El correo electrónico no se puede modificar
-            </small>
-          </div>
+          @if (empresas().length > 0) {
+            <p-button
+              label="Asociar otra empresa"
+              icon="pi pi-plus"
+              severity="secondary"
+              [outlined]="true"
+              (click)="cambiarEmpresaVisible.set(true)"
+            />
+          }
         </div>
 
-        <!-- Actions -->
-        <div class="profile-actions">
-          <p-button
-            type="submit"
-            label="Guardar cambios"
-            icon="pi pi-check"
-            [loading]="isSaving()"
-            [disabled]="isSaving() || form.pristine"
+        @if (empresas().length > 0) {
+          <ul class="profile-empresa__list">
+            @for (empresa of empresas(); track empresa.id) {
+              <li class="empresa-card" [class.empresa-card--actual]="empresa.actual">
+                <div class="empresa-card__icon">
+                  <i class="pi pi-building"></i>
+                </div>
+                <span class="empresa-card__name">{{ empresa.nombre }}</span>
+                @if (!empresa.activo) {
+                  <span class="empresa-card__tag empresa-card__tag--inactiva">Inactiva</span>
+                } @else if (empresa.actual) {
+                  <span class="empresa-card__tag">Actual</span>
+                }
+                <p-button
+                  label="Salir"
+                  severity="danger"
+                  size="small"
+                  [text]="true"
+                  [ariaLabel]="'Salir de ' + empresa.nombre"
+                  [loading]="saliendoId() === empresa.id"
+                  [disabled]="saliendoId() !== null"
+                  (onClick)="confirmarSalida(empresa)"
+                />
+              </li>
+            }
+          </ul>
+        } @else if (empresasCargadas()) {
+          <p class="profile-empresa__empty">
+            <i class="pi pi-info-circle"></i>
+            Aún no estás vinculado a ninguna empresa.
+          </p>
+        } @else if (empresasError()) {
+          <app-error-alert
+            message="No se pudieron cargar tus empresas"
+            [retryable]="true"
+            (retry)="cargarEmpresas()"
           />
-        </div>
-      </form>
+        } @else {
+          <p class="profile-empresa__empty">
+            <i class="pi pi-spin pi-spinner"></i>
+            Cargando empresas...
+          </p>
+        }
+      </div>
     </div>
-  </div>
   }
 
   <app-cambiar-empresa-dialog
     [(visible)]="cambiarEmpresaVisible"
     (cambiada)="onEmpresaCambiada()"
   />
+
+  <p-confirmdialog [style]="{ width: '420px' }" [breakpoints]="{ '575px': '95vw' }" />
 </div>
