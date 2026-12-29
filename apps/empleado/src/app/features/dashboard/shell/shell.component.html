@@ -46,6 +46,14 @@
       <span>Tu cuenta no está asociada a ninguna empresa.</span>
       <button class="tenant-banner__btn" (click)="openDialog()">Asociar empresa</button>
     </div>
+  } @else if (sinSeleccion() && !seleccionObligatoria()) {
+    <div class="tenant-banner">
+      <i class="pi pi-info-circle"></i>
+      <span>No has seleccionado una empresa.</span>
+      <button class="tenant-banner__btn" (click)="abrirCambiarEmpresa()">
+        Seleccionar empresa
+      </button>
+    </div>
   }
 
   <div class="shell-body">
@@ -139,4 +147,5 @@
   [actualId]="activeTenant()?.id ?? null"
   [closable]="!seleccionObligatoria()"
   (seleccionada)="onEmpresaSeleccionada($event)"
+  (omitida)="onSeleccionOmitida()"
 />

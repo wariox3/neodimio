@@ -67,13 +67,18 @@ export class ShellComponent {
     () => this.membresiaService.cargadas() && !this.membresiaService.tieneEmpresa(),
   );
 
-  /** Con empresas y ninguna elegida, hay que elegir antes de continuar. */
-  readonly seleccionObligatoria = computed(
+  /** Tiene empresas, pero ninguna elegida. */
+  readonly sinSeleccion = computed(
     () => this.membresiaService.tieneEmpresa() && !this.activeTenantService.hasTenant(),
+  );
+
+  /** Sin empresa elegida hay que elegir una, salvo que ya se decidiera continuar sin ella. */
+  readonly seleccionObligatoria = computed(
+    () => this.sinSeleccion() && !this.membresiaService.seleccionOmitida(),
   );
   /** Con una sola empresa no hay nada que cambiar. */
   readonly puedeCambiarEmpresa = computed(() => this.membresias().length > 1);
-  /** "Cambiar empresa" desde el icono de la barra o el menú del usuario. */
+  /** Modal abierto a petición: icono de la barra, menú del usuario o aviso sin empresa. */
   readonly cambiarEmpresaVisible = signal(false);
   readonly seleccionVisible = computed(
     () => this.seleccionObligatoria() || this.cambiarEmpresaVisible(),
@@ -134,6 +139,11 @@ export class ShellComponent {
 
   onSeleccionVisibleChange(visible: boolean): void {
     if (!visible) this.cambiarEmpresaVisible.set(false);
+  }
+
+  /** Continúa sin empresa: el aviso superior permite elegirla después. */
+  onSeleccionOmitida(): void {
+    this.membresiaService.omitirSeleccion();
   }
 
   /** Fija la empresa y vuelve al inicio: lo que se estaba viendo era de la anterior. */
