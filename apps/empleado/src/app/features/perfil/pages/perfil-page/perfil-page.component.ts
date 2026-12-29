@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, switchMap, catchError, of } from 'rxjs';
@@ -7,6 +8,8 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { AvatarModule } from 'primeng/avatar';
 import { DividerModule } from 'primeng/divider';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { ErrorAlertComponent, PageHeaderComponent, TrimInputDirective } from '@semantica/ui';
 import {
   ActiveTenantService,
@@ -20,6 +23,17 @@ import { AuthService } from '../../../auth/services/auth.service';
 import { CambiarEmpresaDialogComponent } from '../../components/cambiar-empresa-dialog/cambiar-empresa-dialog.component';
 import { MembresiaService } from '../../../dashboard/services/membresia.service';
 
+/** Empresa del usuario tal como se muestra en la card. */
+interface EmpresaVinculada {
+  id: number;
+  tenantId: number;
+  nombre: string;
+  activo: boolean;
+  control: boolean;
+  erp: boolean;
+  actual: boolean;
+}
+
 @Component({
   selector: 'app-perfil-page',
   standalone: true,
@@ -30,11 +44,13 @@ import { MembresiaService } from '../../../dashboard/services/membresia.service'
     MessageModule,
     AvatarModule,
     DividerModule,
+    ConfirmDialogModule,
     PageHeaderComponent,
     ErrorAlertComponent,
     CambiarEmpresaDialogComponent,
     TrimInputDirective,
   ],
+  providers: [ConfirmationService],
   templateUrl: './perfil-page.component.html',
   styleUrl: './perfil-page.component.scss',
 })
@@ -46,6 +62,7 @@ export class PerfilPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly activeTenant = inject(ActiveTenantService);
   private readonly membresiaService = inject(MembresiaService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
@@ -56,13 +73,18 @@ export class PerfilPageComponent implements OnInit {
 
   readonly empresasCargadas = this.membresiaService.cargadas;
   readonly empresasError = signal(false);
+  /** Membresía que se está abandonando; bloquea las demás salidas. */
+  readonly saliendoId = signal<number | null>(null);
 
   /** Empresas a las que está asociado el usuario, con la elegida marcada. */
-  readonly empresas = computed(() =>
+  readonly empresas = computed<EmpresaVinculada[]>(() =>
     (this.membresiaService.membresias() ?? []).map((m) => ({
       id: m.id,
+      tenantId: m.tenant_id,
       nombre: m.tenant_nombre?.trim() || `Empresa ${m.tenant_id}`,
       activo: m.activo,
+      control: m.control,
+      erp: m.erp,
       actual: m.tenant_id === this.activeTenant.tenantId(),
     })),
   );
@@ -132,6 +154,55 @@ export class PerfilPageComponent implements OnInit {
       .asegurar()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ error: () => this.empresasError.set(true) });
+  }
+
+  confirmarSalida(empresa: EmpresaVinculada): void {
+    if (this.saliendoId() !== null) return;
+
+    // La membresía es una sola para todas las apps: al salir se pierde completa.
+    const avisos = [
+      empresa.erp ? ' También perderás tu acceso al ERP de esta empresa.' : '',
+      empresa.control
+        ? ' Eres propietario: si sales, la empresa podría quedar sin nadie que la administre.'
+        : '',
+    ].join('');
+
+    this.confirmationService.confirm({
+      header: 'Salir de la empresa',
+      message: `¿Salir de ${empresa.nombre}? Dejarás de ver tu información en ella.${avisos}`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Salir',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => this.salir(empresa),
+    });
+  }
+
+  private salir(empresa: EmpresaVinculada): void {
+    this.saliendoId.set(empresa.id);
+    // Sin `takeUntilDestroyed`: aunque se deje el perfil, hay que soltar la empresa activa.
+    this.membresiaService.salir(empresa.id).subscribe({
+      next: () => {
+        this.saliendoId.set(null);
+        // Sin empresa activa el shell pide elegir otra o avisa que no queda ninguna.
+        if (empresa.tenantId === this.activeTenant.tenantId()) this.activeTenant.clear();
+        this.toastService.success(
+          'Saliste de la empresa',
+          `Ya no estás vinculado a ${empresa.nombre}.`,
+        );
+      },
+      error: (err: unknown) => {
+        this.saliendoId.set(null);
+        // 0, 403, 429 y 500+ ya los avisa el interceptor.
+        if (err instanceof HttpErrorResponse && [400, 404, 422].includes(err.status)) {
+          this.toastService.error(
+            'No se pudo salir de la empresa',
+            extractErrorMessage(err, 'Intenta de nuevo.'),
+          );
+        }
+      },
+    });
   }
 
   private loadDetalle(): void {

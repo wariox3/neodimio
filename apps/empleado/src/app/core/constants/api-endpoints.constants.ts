@@ -17,5 +17,6 @@ export const API_ENDPOINTS = {
   },
   userTenant: {
     asociar: '/mas/user-tenant/asociar',
+    eliminar: (id: number) => `/mas/user-tenant/eliminar/${id}`,
   },
 } as const;

@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Observable, finalize, map, of, shareReplay, tap } from 'rxjs';
 import { BaseHttpService, PaginatedResponse } from '../../../core';
+import { API_ENDPOINTS } from '../../../core/constants/api-endpoints.constants';
 import { Membresia } from '../models/membresia.model';
 
 const OMITIDA_KEY = 'semantica-seleccion-empresa-omitida';
@@ -57,6 +58,15 @@ export class MembresiaService extends BaseHttpService {
     } catch {
       // Sin almacenamiento disponible solo vive en memoria.
     }
+  }
+
+  /** Saca al usuario de la empresa: elimina su membresía y la quita de la lista. */
+  salir(membresiaId: number): Observable<void> {
+    return this.delete(API_ENDPOINTS.userTenant.eliminar(membresiaId)).pipe(
+      tap(() =>
+        this._membresias.update((lista) => lista?.filter((m) => m.id !== membresiaId) ?? null),
+      ),
+    );
   }
 
   /** Olvida las membresías y la elección omitida (al iniciar o cerrar la sesión). */

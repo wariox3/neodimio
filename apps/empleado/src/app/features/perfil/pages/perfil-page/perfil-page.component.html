@@ -177,6 +177,16 @@
                 } @else if (empresa.actual) {
                   <span class="empresa-card__tag">Actual</span>
                 }
+                <p-button
+                  label="Salir"
+                  severity="danger"
+                  size="small"
+                  [text]="true"
+                  [ariaLabel]="'Salir de ' + empresa.nombre"
+                  [loading]="saliendoId() === empresa.id"
+                  [disabled]="saliendoId() !== null"
+                  (onClick)="confirmarSalida(empresa)"
+                />
               </li>
             }
           </ul>
@@ -205,4 +215,6 @@
     [(visible)]="cambiarEmpresaVisible"
     (cambiada)="onEmpresaCambiada()"
   />
+
+  <p-confirmdialog [style]="{ width: '420px' }" [breakpoints]="{ '575px': '95vw' }" />
 </div>

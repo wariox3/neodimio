@@ -10,6 +10,9 @@ export interface Membresia {
   /** Empleado del usuario en esa empresa. */
   empleado_id: number | null;
   activo: boolean;
+  /** El usuario es propietario de la empresa. */
   control: boolean;
+  /** La misma membresía le da acceso al ERP. */
+  erp: boolean;
   fecha_creacion: string;
 }
