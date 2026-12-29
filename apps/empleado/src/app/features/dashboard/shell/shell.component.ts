@@ -164,7 +164,7 @@ export class ShellComponent {
   }
 
   /** Conjuntos de labels de grupos actualmente expandidos */
-  readonly expandedGroups = signal<Set<string>>(new Set(['Consultas', 'Utilidades', 'Finanzas']));
+  readonly expandedGroups = signal<Set<string>>(new Set(['Empresa', 'Finanzas']));
 
   readonly navItems: NavItem[] = [
     {
@@ -173,8 +173,8 @@ export class ShellComponent {
       route: ROUTE_PATHS.dashboard.inicio,
     },
     {
-      label: 'Consultas',
-      icon: 'pi pi-search',
+      label: 'Empresa',
+      icon: 'pi pi-building',
       children: [
         {
           label: 'Pagos',
@@ -224,12 +224,6 @@ export class ShellComponent {
           route: ROUTE_PATHS.dashboard.reportesProgramacion,
           requiresTenant: true,
         },
-      ],
-    },
-    {
-      label: 'Utilidades',
-      icon: 'pi pi-wrench',
-      children: [
         {
           label: 'Actualizar información',
           icon: 'pi pi-user-edit',
@@ -254,6 +248,7 @@ export class ShellComponent {
           icon: 'pi pi-dollar',
           route: ROUTE_PATHS.dashboard.anticipoNomina,
           requiresTenant: true,
+          disabled: true,
         },
       ],
     },
