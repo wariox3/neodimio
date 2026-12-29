@@ -12,6 +12,14 @@ export const API_ENDPOINTS = {
     verifyEmail: '/auth/user/verificar',
     resendVerification: '/auth/user/reenviar-verificacion',
   },
+  personalPerfil: {
+    detalle: '/per/perfil/detalle',
+    actualizar: '/per/perfil/actualizar',
+  },
+  catalogo: {
+    ciudades: '/mas/ciudad/lista',
+    identificaciones: '/mas/identificacion/lista',
+  },
   tenant: {
     buscar: '/mas/tenant/seleccionar',
   },

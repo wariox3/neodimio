@@ -276,11 +276,11 @@ export class PerfilPageComponent implements OnInit {
         next: ({ detalle }) => {
           this.patchDetalle(detalle);
           this.isSaving.set(false);
-          this.toastService.success('Perfil actualizado correctamente');
+          this.toastService.success('Cuenta actualizada correctamente');
         },
         error: (err) => {
           this.isSaving.set(false);
-          this.errorMessage.set(extractErrorMessage(err, 'Error al actualizar el perfil'));
+          this.errorMessage.set(extractErrorMessage(err, 'Error al actualizar la cuenta'));
         },
       });
   }

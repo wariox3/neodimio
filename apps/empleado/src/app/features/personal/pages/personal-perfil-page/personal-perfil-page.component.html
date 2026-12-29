@@ -1,0 +1,196 @@
+<div class="page-container">
+  <app-page-header title="Perfil" subtitle="Completa y mantén al día tu información personal" />
+
+  @if (loading()) {
+    <app-loading-spinner message="Cargando perfil..." />
+  } @else if (loadError()) {
+    <app-error-alert [message]="loadError()!" [retryable]="true" (retry)="cargar()" />
+  } @else if (perfil(); as datos) {
+    <div class="perfil-layout">
+      <aside class="perfil-card perfil-resumen">
+        <div class="perfil-progreso">
+          <div class="perfil-progreso__texto">
+            <span>Perfil completo</span>
+            <strong>{{ datos.porcentaje_completo }}%</strong>
+          </div>
+          <p-progressbar
+            [value]="datos.porcentaje_completo"
+            [showValue]="false"
+            [style]="{ height: '8px' }"
+            aria-label="Porcentaje de perfil completo"
+          />
+        </div>
+
+        <dl class="perfil-cuenta">
+          <div>
+            <dt>Nombre completo</dt>
+            <dd>{{ nombreCompleto() }}</dd>
+          </div>
+          <div>
+            <dt>Número de identificación</dt>
+            <dd>{{ datos.numero_identificacion || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Correo electrónico</dt>
+            <dd>{{ datos.email }}</dd>
+          </div>
+        </dl>
+
+        <p class="perfil-resumen__nota">
+          Son los datos de tu cuenta. Puedes consultarlos en
+          <a [routerLink]="rutaCuenta">Mi cuenta</a>.
+        </p>
+      </aside>
+
+      <form class="perfil-card perfil-form" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        @if (saveError()) {
+          <p-message severity="error" [text]="saveError()!" styleClass="w-full" />
+        }
+
+        <section class="perfil-seccion">
+          <h3 class="perfil-seccion__titulo">
+            <i class="pi pi-id-card" aria-hidden="true"></i>
+            Datos personales
+          </h3>
+          <div class="perfil-grid">
+            <div class="field">
+              <label for="identificacion_id">Tipo de identificación</label>
+              <p-select
+                inputId="identificacion_id"
+                formControlName="identificacion_id"
+                [options]="identificaciones()"
+                optionLabel="nombre"
+                optionValue="id"
+                placeholder="Selecciona un tipo"
+                emptyMessage="No hay tipos disponibles"
+                [showClear]="true"
+                [fluid]="true"
+                appendTo="body"
+              />
+            </div>
+
+            <div class="field">
+              <label for="fecha_nacimiento">Fecha de nacimiento</label>
+              <p-datepicker
+                inputId="fecha_nacimiento"
+                formControlName="fecha_nacimiento"
+                dateFormat="dd/mm/yy"
+                placeholder="dd/mm/aaaa"
+                [minDate]="fechaMinima"
+                [maxDate]="fechaMaxima"
+                [showIcon]="true"
+                [showClear]="true"
+                [fluid]="true"
+                appendTo="body"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="perfil-seccion">
+          <h3 class="perfil-seccion__titulo">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            Contacto y residencia
+          </h3>
+          <div class="perfil-grid">
+            <div class="field">
+              <label for="celular">Celular</label>
+              <input
+                pInputText
+                id="celular"
+                type="tel"
+                autocomplete="tel"
+                maxlength="20"
+                formControlName="celular"
+                fluid
+                [invalid]="form.controls.celular.invalid && form.controls.celular.touched"
+                aria-describedby="celular-error"
+              />
+              @if (form.controls.celular.invalid && form.controls.celular.touched) {
+                <small id="celular-error" class="form-error">
+                  Ingresa un número válido, de 7 a 20 dígitos
+                </small>
+              }
+            </div>
+
+            <div class="field">
+              <label for="ciudad">Ciudad de residencia</label>
+              <p-autocomplete
+                inputId="ciudad"
+                formControlName="ciudad"
+                [suggestions]="ciudades()"
+                (completeMethod)="buscarCiudad($event)"
+                optionLabel="etiqueta"
+                [minLength]="2"
+                [forceSelection]="true"
+                [showClear]="true"
+                [fluid]="true"
+                placeholder="Escribe para buscar..."
+                emptyMessage="No se encontraron ciudades"
+                appendTo="body"
+              />
+            </div>
+
+            <div class="field">
+              <label for="direccion">Dirección</label>
+              <input
+                pInputText
+                id="direccion"
+                type="text"
+                autocomplete="street-address"
+                maxlength="120"
+                formControlName="direccion"
+                fluid
+              />
+            </div>
+
+            <div class="field">
+              <label for="barrio">Barrio</label>
+              <input
+                pInputText
+                id="barrio"
+                type="text"
+                maxlength="100"
+                formControlName="barrio"
+                fluid
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="perfil-seccion">
+          <h3 class="perfil-seccion__titulo">
+            <i class="pi pi-align-left" aria-hidden="true"></i>
+            Sobre ti
+          </h3>
+          <div class="field">
+            <label for="resumen">Resumen</label>
+            <textarea
+              pTextarea
+              id="resumen"
+              rows="5"
+              formControlName="resumen"
+              [attr.maxlength]="resumenMax"
+              [fluid]="true"
+              placeholder="Cuenta brevemente quién eres y cuál es tu experiencia"
+              aria-describedby="resumen-contador"
+            ></textarea>
+            <small id="resumen-contador" class="field__contador">
+              {{ form.controls.resumen.value?.length ?? 0 }} / {{ resumenMax }}
+            </small>
+          </div>
+        </section>
+
+        <div class="perfil-acciones">
+          <p-button
+            type="submit"
+            label="Guardar perfil"
+            icon="pi pi-check"
+            [loading]="saving()"
+            [disabled]="saving() || form.pristine"
+          />
+        </div>
+      </form>
+    </div>
+  }
+</div>

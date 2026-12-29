@@ -83,13 +83,15 @@
   </nav>
 </p-drawer>
 
-<!-- Template compartido para la navegación -->
-<ng-template #navTpl let-items>
+<!-- Template compartido para la navegación. Se llama a sí mismo para pintar los subgrupos. -->
+<ng-template #navTpl let-items let-nested="nested">
   @for (item of items; track item.label) {
     @if (isNavGroup(item)) {
       <!-- Grupo colapsable -->
       <button
+        type="button"
         class="nav-group-header"
+        [class.nav-group-header--child]="nested"
         [class.expanded]="isExpanded(item.label)"
         (click)="toggleGroup(item.label)"
         [attr.aria-expanded]="isExpanded(item.label)"
@@ -100,33 +102,23 @@
       </button>
       @if (isExpanded(item.label)) {
         <div class="nav-children">
-          @for (child of item.children; track child.route) {
-            @if (child.disabled || (child.requiresTenant && !hasTenant())) {
-              <span class="nav-item nav-item--child nav-item--disabled">
-                <i [class]="child.icon"></i>
-                <span>{{ child.label }}</span>
-                @if (child.disabledLabel) {
-                  <span class="nav-item__badge">{{ child.disabledLabel }}</span>
-                }
-              </span>
-            } @else {
-              <a
-                class="nav-item nav-item--child"
-                [routerLink]="child.route"
-                routerLinkActive="active"
-                (click)="drawerVisible.set(false)"
-              >
-                <i [class]="child.icon"></i>
-                <span>{{ child.label }}</span>
-              </a>
-            }
-          }
+          <ng-container
+            *ngTemplateOutlet="navTpl; context: { $implicit: item.children, nested: true }"
+          />
         </div>
       }
+    } @else if (item.disabled || (item.requiresTenant && !hasTenant())) {
+      <span class="nav-item nav-item--disabled" [class.nav-item--child]="nested">
+        <i [class]="item.icon"></i>
+        <span>{{ item.label }}</span>
+        @if (item.disabledLabel) {
+          <span class="nav-item__badge">{{ item.disabledLabel }}</span>
+        }
+      </span>
     } @else {
-      <!-- Ítem directo -->
       <a
         class="nav-item"
+        [class.nav-item--child]="nested"
         [routerLink]="item.route"
         routerLinkActive="active"
         (click)="drawerVisible.set(false)"

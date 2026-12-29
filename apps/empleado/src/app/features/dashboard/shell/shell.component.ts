@@ -25,7 +25,8 @@ interface NavChild {
 interface NavGroup {
   label: string;
   icon: string;
-  children: NavChild[];
+  /** Opciones o subgrupos. */
+  children: NavItem[];
 }
 
 type NavItem = NavChild | NavGroup;
@@ -96,7 +97,7 @@ export class ShellComponent {
 
   readonly userMenuItems = computed<MenuItem[]>(() => [
     {
-      label: 'Mi perfil',
+      label: 'Mi cuenta',
       icon: 'pi pi-user',
       command: () => this.router.navigate([ROUTE_PATHS.dashboard.perfil]),
     },
@@ -164,7 +165,7 @@ export class ShellComponent {
   }
 
   /** Conjuntos de labels de grupos actualmente expandidos */
-  readonly expandedGroups = signal<Set<string>>(new Set(['Empresa', 'Finanzas']));
+  readonly expandedGroups = signal<Set<string>>(new Set(['Empresa', 'Personal', 'Finanzas']));
 
   readonly navItems: NavItem[] = [
     {
@@ -229,6 +230,17 @@ export class ShellComponent {
           icon: 'pi pi-user-edit',
           route: ROUTE_PATHS.dashboard.actualizarInformacion,
           requiresTenant: true,
+        },
+        {
+          label: 'Personal',
+          icon: 'pi pi-user',
+          children: [
+            {
+              label: 'Perfil',
+              icon: 'pi pi-id-card',
+              route: ROUTE_PATHS.dashboard.personalPerfil,
+            },
+          ],
         },
       ],
     },

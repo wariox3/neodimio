@@ -242,6 +242,16 @@
   &.expanded {
     color: var(--p-text-color);
   }
+
+  // Subgrupo: se alinea con las opciones de su mismo nivel.
+  &--child {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+
+    > i:first-child {
+      font-size: 0.875rem;
+    }
+  }
 }
 
 .nav-group-chevron {
